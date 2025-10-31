@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Windows ME</title>
+		<style>
+			body {
+				background-color: #008080;
+				font-family: 'MS Sans Serif', 'Tahoma', sans-serif;
+				font-size: 12px;
+				color: #000;
+				margin: 0;
+				padding: 0;
+				overflow: hidden;
+			}
+
+            .desktop {
+                padding: 10px;
+            }
+
+            .desktop-icon {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 80px;
+                margin-bottom: 20px;
+                color: white;
+                cursor: pointer;
+            }
+
+            .desktop-icon .icon {
+                width: 32px;
+                height: 32px;
+                background-color: #fff;
+                border: 1px solid #000;
+                margin-bottom: 5px;
+            }
+
+            .desktop-icon .name {
+                background-color: #008080;
+            }
+
+            .desktop-icon:focus .name {
+                background-color: #000080;
+                outline: 1px dotted #fff;
+            }
+
+
+			.taskbar {
+				position: absolute;
+				bottom: 0;
+				left: 0;
+				width: 100%;
+				height: 28px;
+				background-color: #c0c0c0;
+				border-top: 2px solid #fff;
+				display: flex;
+				align-items: center;
+				padding: 0 2px;
+				z-index: 1000;
+			}
+
+			.start-button {
+				background-color: #c0c0c0;
+				border: 2px solid;
+				border-color: #fff #808080 #808080 #fff;
+				padding: 2px 6px;
+				font-weight: bold;
+				cursor: pointer;
+			}
+
+			.start-button:active {
+				border-color: #808080 #fff #fff #808080;
+			}
+
+            .clock {
+                margin-left: auto;
+                padding: 0 6px;
+                border: 1px solid #808080;
+                border-right-color: #fff;
+                border-bottom-color: #fff;
+                height: 22px;
+                line-height: 22px;
+            }
+
+            .window {
+                position: absolute;
+                top: 50px;
+                left: 50px;
+                width: 400px;
+                height: 300px;
+                background-color: #c0c0c0;
+                border: 2px solid;
+                border-color: #fff #808080 #808080 #fff;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .title-bar {
+                background-color: #000080;
+                color: #fff;
+                padding: 2px 4px;
+                font-weight: bold;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                cursor: move;
+            }
+
+            .title-bar-buttons {
+                display: flex;
+            }
+
+            .title-bar-button {
+                width: 16px;
+                height: 14px;
+                background-color: #c0c0c0;
+                border: 1px solid;
+                border-color: #fff #808080 #808080 #fff;
+                margin-left: 2px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .file-explorer-item {
+                display: flex;
+                align-items: center;
+                padding: 2px;
+                cursor: pointer;
+            }
+
+            .file-explorer-item:hover {
+                background-color: #000080;
+                color: #fff;
+            }
+
+            .file-explorer-item .icon {
+                width: 16px;
+                height: 16px;
+                margin-right: 5px;
+                background-color: #fff;
+                border: 1px solid #000;
+            }
+		</style>
+	</head>
+	<body>
+        <div class="desktop">
+            <div id="my-computer-icon" class="desktop-icon" tabindex="0">
+                <div class="icon"></div>
+                <div class="name">My Computer</div>
+            </div>
+            <div class="desktop-icon" tabindex="0">
+                <div class="icon"></div>
+                <div class="name">Recycle Bin</div>
+            </div>
+        </div>
+
+        <div class="window" id="my-window" style="display: none;">
+            <div class="title-bar">
+                <span>My Computer</span>
+                <div class="title-bar-buttons">
+                    <div class="title-bar-button">_</div>
+                    <div class="title-bar-button">[]</div>
+                    <div class="title-bar-button close-button">X</div>
+                </div>
+            </div>
+            <div class="window-body">
+            </div>
+        </div>
+
+		<div class="taskbar">
+			<div class="start-button">
+				<b>Start</b>
+			</div>
+            <div class="clock" id="clock"></div>
+		</div>
+
+        <div class="start-menu" id="start-menu">
+            <div class="start-menu-item">Programs</div>
+            <div class="start-menu-item">Documents</div>
+            <div class="start-menu-item">Settings</div>
+            <div class="start-menu-item">Find</div>
+            <div class="start-menu-item">Help</div>
+            <div class="start-menu-item">Run...</div>
+            <hr>
+            <div class="start-menu-item">Shut Down...</div>
+        </div>
+
+		<script>
+            const fileSystem = {
+                'C:': {
+                    type: 'drive',
+                    children: {
+                        'Program Files': {
+                            type: 'folder',
+                            children: {}
+                        },
+                        'My Documents': {
+                            type: 'folder',
+                            children: {
+                                'resume.txt': {
+                                    type: 'file',
+                                    content: 'This is my resume.'
+                                }
+                            }
+                        },
+                        'WINDOWS': {
+                            type: 'folder',
+                            children: {}
+                        }
+                    }
+                }
+            };
+
+            function updateClock() {
+                const now = new Date();
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                document.getElementById('clock').textContent = `${hours}:${minutes}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            function makeWindowDraggable(windowEl) {
+                const titleBar = windowEl.querySelector('.title-bar');
+                let isDragging = false;
+                let offsetX, offsetY;
+
+                titleBar.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    offsetX = e.clientX - windowEl.offsetLeft;
+                    offsetY = e.clientY - windowEl.offsetTop;
+                    // Bring to front
+                    document.querySelectorAll('.window').forEach(w => w.style.zIndex = 1);
+                    windowEl.style.zIndex = 100;
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    windowEl.style.left = `${e.clientX - offsetX}px`;
+                    windowEl.style.top = `${e.clientY - offsetY}px`;
+                });
+
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                });
+            }
+
+            function renderFileSystem(windowEl, path) {
+                const container = windowEl.querySelector('.window-body');
+                const titleEl = windowEl.querySelector('.title-bar span');
+                container.innerHTML = '';
+
+                let current = fileSystem;
+                let currentPath = 'My Computer';
+                if (path) {
+                    const parts = path.split('/');
+                    currentPath = parts.at(-1);
+                    for (const part of parts) {
+                        if (current[part]) {
+                            current = current[part].children;
+                        }
+                    }
+                }
+                titleEl.textContent = currentPath;
+
+                if (path) {
+                    const backButton = document.createElement('div');
+                    backButton.className = 'file-explorer-item';
+                    backButton.innerHTML = `<div class="icon"></div><span>..</span>`;
+                    backButton.addEventListener('dblclick', () => {
+                        const newPath = path.substring(0, path.lastIndexOf('/'));
+                        renderFileSystem(windowEl, newPath);
+                    });
+                    container.appendChild(backButton);
+                }
+
+
+                for (const [name, item] of Object.entries(current)) {
+                    const el = document.createElement('div');
+                    el.className = 'file-explorer-item';
+                    el.innerHTML = `<div class="icon"></div><span>${name}</span>`;
+                    if (item.type === 'folder' || item.type === 'drive') {
+                        el.addEventListener('dblclick', () => {
+                            const newPath = path ? `${path}/${name}` : name;
+                            renderFileSystem(windowEl, newPath);
+                        });
+                    }
+                    container.appendChild(el);
+                }
+            }
+
+            const myWindow = document.getElementById('my-window');
+            makeWindowDraggable(myWindow);
+
+            document.getElementById('my-computer-icon').addEventListener('click', () => {
+                myWindow.style.display = 'flex';
+                renderFileSystem(myWindow, null);
+            });
+
+            myWindow.querySelector('.close-button').addEventListener('click', () => {
+                myWindow.style.display = 'none';
+            });
+
+            const startButton = document.querySelector('.start-button');
+            const startMenu = document.getElementById('start-menu');
+
+            startButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startMenu.style.display = startMenu.style.display === 'block' ? 'none' : 'block';
+            });
+
+            document.addEventListener('click', () => {
+                startMenu.style.display = 'none';
+            });
+		</script>
+	</body>
+</html>
